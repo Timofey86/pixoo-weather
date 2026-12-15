@@ -1,0 +1,120 @@
+import type {
+    PixooCommand,
+    PixooResponse,
+    PixooConfig,
+    SetBrightnessCommand,
+    SetScreenCommand,
+    SendImageCommand,
+    PixooItem,
+    SendItemsCommand,
+} from './pixoo.types.js';
+
+export class PixooClient {
+    private readonly baseUrl: string;
+
+    constructor(ip: string) {
+        this.baseUrl = `http://${ip}/post`;
+    }
+
+    private async send<
+        T extends PixooResponse = PixooResponse
+    >(command: PixooCommand): Promise<T> {
+        const response = await fetch(this.baseUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(command),
+            signal: AbortSignal.timeout(5000),
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP error: ${response.status}`
+            );
+        }
+
+        const data = await response.json() as T;
+
+        if (data.error_code !== 0) {
+            throw new Error(
+                `Pixoo error: ${data.error_code}`
+            );
+        }
+
+        return data;
+    }
+
+    public async getConfig(): Promise<PixooConfig> {
+        return this.send<PixooConfig>({
+            Command: 'Channel/GetAllConf',
+        });
+    }
+
+    public async setBrightness(brightness: number): Promise<void> {
+        if (
+            !Number.isInteger(brightness) ||
+            brightness < 0 ||
+            brightness > 100
+        ) {
+            throw new RangeError(
+                'Brightness must be an integer between 0 and 100'
+            );
+        }
+
+        const command: SetBrightnessCommand = {
+            Command: 'Channel/SetBrightness',
+            Brightness: brightness,
+        };
+
+        await this.send(command);
+    }
+
+    public async setScreen(enabled: boolean): Promise<void> {
+        const command: SetScreenCommand = {
+            Command: 'Channel/OnOffScreen',
+            OnOff: enabled ? 1 : 0,
+        };
+
+        await this.send(command);
+    }
+
+    public async resetGifId(): Promise<void> {
+        await this.send({
+            Command: 'Draw/ResetHttpGifId',
+        });
+    }
+
+    public async sendImage(pixels: Buffer): Promise<void> {
+        const expectedSize = 64 * 64 * 3;
+
+        if (pixels.length !== expectedSize) {
+            throw new RangeError(
+                `Image must contain ${expectedSize} RGB bytes`
+            );
+        }
+
+        await this.resetGifId();
+
+        const command: SendImageCommand = {
+            Command: 'Draw/SendHttpGif',
+            PicNum: 1,
+            PicWidth: 64,
+            PicOffset: 0,
+            PicID: 1,
+            PicSpeed: 100,
+            PicData: pixels.toString('base64'),
+        };
+
+        await this.send(command);
+    }
+
+    public async sendItems(items: PixooItem[]): Promise<void> {
+        const command: SendItemsCommand = {
+            Command: 'Draw/SendHttpItemList',
+            ItemList: items,
+        };
+
+        await this.send(command);
+    }
+}
