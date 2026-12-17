@@ -60,6 +60,54 @@ export const LARGE_SNOW_ICON = [
     '...S...S...S......',
 ];
 
+export const LARGE_PARTLY_CLOUDY_ICON = [
+    '.....Y...Y........',
+    '......YYY.........',
+    '....YYYYYYY.......',
+    '.....YYYYY........',
+    '.......WWWWWW.....',
+    '.....WWWWWWWWWW...',
+    '...WWWWWWWWWWWW...',
+    '..WWWWWWWWWWWWWW..',
+    '....GGGGGGGGGG....',
+];
+
+export const LARGE_CLOUDY_NIGHT_ICON = [
+    '.....MMMMM........',
+    '....MMMM..........',
+    '...MMMM...........',
+    '...MMM..WWWWW.....',
+    '....M.WWWWWWWW....',
+    '.....WWWWWWWWWW...',
+    '...WWWWWWWWWWWW...',
+    '..WWWWWWWWWWWWWW..',
+    '....GGGGGGGGGG....',
+];
+
+export const LARGE_FOG_ICON = [
+    '......WWWWWW......',
+    '....WWWWWWWWWW....',
+    '...WWWWWWWWWWWW...',
+    '..WWWWWWWWWWWWWW..',
+    '.WWWWWWWWWWWWWWWW.',
+    '..................',
+    '..GGGGGGGGGGGG....',
+    '..................',
+    '....GGGGGGGGGG....',
+];
+
+export const LARGE_THUNDER_ICON = [
+    '......WWWWWW......',
+    '....WWWWWWWWWW....',
+    '...WWWWWWWWWWWW...',
+    '..WWWWWWWWWWWWWW..',
+    '.WWWWWWWWWWWWWWWW.',
+    '..GGGGGYYGGGGGG...',
+    '.....YYY...YYY....',
+    '....YYY...YYY.....',
+    '.....Y.....Y......',
+];
+
 export const LARGE_WEATHER_PALETTE:
     Record<string, [number, number, number]> = {
     W: [197, 221, 237],
@@ -75,16 +123,28 @@ export function getLargeWeatherIcon(code: number, isDay: boolean): string[] {
         return isDay ? LARGE_SUN_ICON : LARGE_MOON_ICON;
     }
 
-    if ([1, 2, 3].includes(code)) {
+    if (code === 1 || code === 2) {
+        return isDay ? LARGE_PARTLY_CLOUDY_ICON : LARGE_CLOUDY_NIGHT_ICON;
+    }
+
+    if (code === 3) {
         return LARGE_CLOUD_ICON
     }
 
-    if ([71, 73, 75, 77, 85, 86].includes(code)) {
-        return LARGE_SNOW_ICON
+    if (code === 45 || code === 48) {
+        return LARGE_FOG_ICON
     }
 
-    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) {
-        return LARGE_RAIN_ICON
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        return LARGE_SNOW_ICON;
+    }
+
+    if ([95, 96, 99].includes(code)) {
+        return LARGE_THUNDER_ICON
+    }
+
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+        return LARGE_RAIN_ICON;
     }
 
     return LARGE_CLOUD_ICON
