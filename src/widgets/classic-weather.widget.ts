@@ -15,6 +15,8 @@ import {PixooFont, type PixooItem, PixooItemType,} from '../pixoo/pixoo.types.js
 import {WeatherResponse} from "../weather/weather.types.js";
 
 export class ClassicWeatherWidget {
+    private lastImage: Buffer | null = null;
+
     constructor(private readonly pixoo: PixooClient) {}
 
     public async render(weather: WeatherResponse): Promise<void> {
@@ -178,11 +180,31 @@ export class ClassicWeatherWidget {
             );
         });
 
-        await this.pixoo.sendImage(canvas.getBuffer());
+        // await this.pixoo.sendImage(canvas.getBuffer());
+        //
+        // await new Promise(resolve => setTimeout(resolve, 1000));
+        //
+        // await this.pixoo.sendItems(items);
 
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const image = canvas.getBuffer();
+
+        const imageChanged =
+            this.lastImage === null ||
+            !this.lastImage.equals(image);
+
+        if (imageChanged) {
+            console.log('[Widget] Updating background');
+
+            await this.pixoo.sendImage(image);
+
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        } else {
+            console.log('[Widget] Background unchanged');
+        }
 
         await this.pixoo.sendItems(items);
+
+        this.lastImage = Buffer.from(image);
 
     }
 }
