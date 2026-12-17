@@ -1,6 +1,17 @@
 import { PixooClient } from '../pixoo/pixoo.client.js';
 import { PixooCanvas } from '../pixoo/pixoo.canvas.js';
 import {
+    CHRISTMAS_TREE,
+    CHRISTMAS_TREE_PALETTE,
+} from './seasonal.icons.js';
+import {
+    SMALL_SUN_ICON,
+    SMALL_CLOUD_ICON,
+    SMALL_RAIN_ICON,
+    SMALL_SNOW_ICON,
+    SMALL_WEATHER_PALETTE,
+} from '../weather/weather.icons.js';
+import {
     CLOUD_ICON,
     HUMIDITY_ICON,
     RAIN_ICON,
@@ -18,30 +29,36 @@ export class ClassicWeatherWidget {
         const canvas = new PixooCanvas();
 
         // Separators
-        canvas.horizontalLine(3, 20, 58, [20, 25, 30]);
-        canvas.horizontalLine(3, 45, 58, [20, 25, 30]);
+        canvas.horizontalLine(3, 20, 58, [40, 50, 60]);
+        canvas.horizontalLine(3, 42, 58, [40, 55, 60]);
+
+        //Season picture right top
+        canvas.drawSprite(
+            46,
+            2,
+            CHRISTMAS_TREE,
+            CHRISTMAS_TREE_PALETTE,
+        );
 
         // Weather icon
-        canvas.drawSprite(3, 25, CLOUD_ICON, {
+        canvas.drawSprite(3, 23, CLOUD_ICON, {
             W: [197, 221, 237],
             G: [129, 154, 175],
         });
 
         // Humidity icon
-        canvas.drawSprite(5, 38, HUMIDITY_ICON, {
+        canvas.drawSprite(5, 34, HUMIDITY_ICON, {
             B: [57, 185, 255],
             L: [197, 237, 255],
         });
 
         // Rain icon
-        canvas.drawSprite(34, 38, RAIN_ICON, {
+        canvas.drawSprite(34, 34, RAIN_ICON, {
             W: [197, 221, 237],
             G: [129, 154, 175],
             B: [57, 185, 255],
         });
 
-        canvas.horizontalLine(3, 20, 58, [40, 50, 60]);
-        canvas.horizontalLine(3, 45, 58, [40, 50, 60]);
         const items: PixooItem[] = [];
 
         const addText = (
@@ -71,59 +88,52 @@ export class ClassicWeatherWidget {
         };
 
         // Clock
-        addText('', 0, 0, 64, 12,
-            PixooFont.Medium, '#FFFFFF');
+        addText('',0, 1, 44, 12,
+            PixooFont.Medium,
+            '#FFFFFF',
+        );
 
-        items[0]!.type = 5;
+        items[0]!.type = PixooItemType.HourMinute;
 
         // Date
-        addText('DI 15.12', 0, 12, 64, 7,
+        addText('DO 17.12', 0, 13, 44, 7,
             PixooFont.Tiny, '#AAAAAA');
 
         // Current temperature
-        addText('10c', 26, 22, 38, 17,
-            PixooFont.Large, '#65CFFF');
-
-        // // Humidity and precipitation
-        // addText('H85% R20%', 0, 39, 64, 7,
-        //     PixooFont.Tiny, '#BBBBBB');
+        addText('10c', 26, 23, 38, 11,
+            PixooFont.Medium, '#65CFFF');
 
         // Humidity
-        addText('85%', 13, 39, 19, 7,
+        addText('85%', 13, 35, 19, 7,
             PixooFont.Tiny, '#BBBBBB');
 
         // Precipitation probability
-        addText('20%', 42, 39, 19, 7,
+        addText('20%', 42, 35, 19, 7,
             PixooFont.Tiny, '#BBBBBB');
 
         // Forecast
         const forecast = [
-            { day: 'MI', max: 11, min: 7 },
-            { day: 'DO', max: 9, min: 6 },
-            { day: 'FR', max: 8, min: 5 },
-            { day: 'SA', max: 7, min: -3 },
+            { day: 'FR', max: 11, icon: SMALL_RAIN_ICON },
+            { day: 'SA', max: 9, icon: SMALL_CLOUD_ICON },
+            { day: 'SO', max: 8, icon: SMALL_SUN_ICON },
+            { day: 'MO', max: -3, icon: SMALL_SNOW_ICON },
         ];
 
         forecast.forEach((day, index) => {
             const x = index * 16;
 
-            addText(day.day, x, 47, 16, 5,
-                PixooFont.Tiny, '#FFFFFF');
+            // Day of week
+            addText(day.day, x, 44, 16, 5,
+                PixooFont.Tiny, '#FFFFFF',
+            );
 
-            addText(`${day.max}`, x, 53, 16, 5,
-                PixooFont.Tiny, '#FFC15B');
+            // Weather icon
+            canvas.drawSprite(x + Math.floor((16 - day.icon[0]!.length) / 2), 50, day.icon, SMALL_WEATHER_PALETTE);
 
-            addText(`${day.min}`, x, 59, 16, 5,
-                PixooFont.Tiny, '#65CFFF');
-        });
-
-        await this.pixoo.sendImage(canvas.getBuffer());
-
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        canvas.drawSprite(3, 25, CLOUD_ICON, {
-            W: [197, 221, 237],
-            G: [129, 154, 175],
+            // Maximum temperature
+            addText(`${day.max}`, x, 58, 16, 5,
+                PixooFont.Tiny, '#FFC15B',
+            );
         });
 
         await this.pixoo.sendImage(canvas.getBuffer());
@@ -132,10 +142,5 @@ export class ClassicWeatherWidget {
 
         await this.pixoo.sendItems(items);
 
-        // console.log('Image:', await this.pixoo.sendImage(canvas.getBuffer()));
-        //
-        // await new Promise(resolve => setTimeout(resolve, 1000));
-        //
-        // console.log('Items:', await this.pixoo.sendItems(items));
     }
 }
