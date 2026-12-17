@@ -1,31 +1,24 @@
-import { PixooClient } from '../pixoo/pixoo.client.js';
-import { PixooCanvas } from '../pixoo/pixoo.canvas.js';
+import {PixooClient} from '../pixoo/pixoo.client.js';
+import {PixooCanvas} from '../pixoo/pixoo.canvas.js';
+import {CHRISTMAS_TREE, CHRISTMAS_TREE_PALETTE,} from './seasonal.icons.js';
 import {
-    CHRISTMAS_TREE,
-    CHRISTMAS_TREE_PALETTE,
-} from './seasonal.icons.js';
-import {
-    SMALL_SUN_ICON,
+    CLOUD_ICON,
+    getSmallWeatherIcon,
+    HUMIDITY_ICON,
+    RAIN_ICON,
     SMALL_CLOUD_ICON,
     SMALL_RAIN_ICON,
     SMALL_SNOW_ICON,
+    SMALL_SUN_ICON,
     SMALL_WEATHER_PALETTE,
 } from '../weather/weather.icons.js';
-import {
-    CLOUD_ICON,
-    HUMIDITY_ICON,
-    RAIN_ICON,
-} from '../weather/weather.icons.js';
-import {
-    PixooFont,
-    PixooItemType,
-    type PixooItem,
-} from '../pixoo/pixoo.types.js';
+import {PixooFont, type PixooItem, PixooItemType,} from '../pixoo/pixoo.types.js';
+import {WeatherResponse} from "../weather/weather.types.js";
 
 export class ClassicWeatherWidget {
     constructor(private readonly pixoo: PixooClient) {}
 
-    public async render(): Promise<void> {
+    public async render(weather: WeatherResponse): Promise<void> {
         const canvas = new PixooCanvas();
 
         // Separators
@@ -118,24 +111,46 @@ export class ClassicWeatherWidget {
         items[items.length - 1]!.type = PixooItemType.Month;
 
         // Current temperature
-        addText('10c', 26, 23, 38, 11,
-            PixooFont.Medium, '#65CFFF');
+        const temperature = Math.round(weather.current.temperature_2m);
+
+        addText(`${temperature}c`,26,23,38,11, PixooFont.Medium,'#65CFFF')
 
         // Humidity
-        addText('85%', 13, 35, 19, 7,
-            PixooFont.Tiny, '#BBBBBB');
+        const humidity = Math.round(weather.current.relative_humidity_2m);
+        addText(`${humidity}%`, 13, 35, 19, 7, PixooFont.Tiny, '#BBBBBB')
 
         // Precipitation probability
-        addText('20%', 42, 35, 19, 7,
-            PixooFont.Tiny, '#BBBBBB');
+        const precipitationProbability = weather.daily.precipitation_probability_max[0] ?? 0;
+        addText(
+            `${Math.round(precipitationProbability)}%`,
+            42, 35, 19, 7,
+            PixooFont.Tiny,
+            '#BBBBBB',
+        );
 
-        // Forecast
-        const forecast = [
-            { day: 'FR', max: 11, icon: SMALL_RAIN_ICON },
-            { day: 'SA', max: 9, icon: SMALL_CLOUD_ICON },
-            { day: 'SO', max: 8, icon: SMALL_SUN_ICON },
-            { day: 'MO', max: -3, icon: SMALL_SNOW_ICON },
+        const weekdayNames = [
+            'SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA',
         ];
+
+        const forecast = weather.daily.time
+            .slice(1, 5)
+            .map((date, index) => {
+                const dayIndex = index + 1;
+
+                const weekday = new Date(
+                    `${date}T12:00:00Z`,
+                ).getUTCDay();
+
+                return {
+                    day: weekdayNames[weekday]!,
+                    max: Math.round(
+                        weather.daily.temperature_2m_max[dayIndex]!,
+                    ),
+                    icon: getSmallWeatherIcon(
+                        weather.daily.weather_code[dayIndex]!,
+                    ),
+                };
+            });
 
         forecast.forEach((day, index) => {
             const x = index * 16;
