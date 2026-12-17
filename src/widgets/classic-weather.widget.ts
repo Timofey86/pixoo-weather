@@ -2,14 +2,13 @@ import {PixooClient} from '../pixoo/pixoo.client.js';
 import {PixooCanvas} from '../pixoo/pixoo.canvas.js';
 import {CHRISTMAS_TREE, CHRISTMAS_TREE_PALETTE,} from './seasonal.icons.js';
 import {
-    CLOUD_ICON,
+    getLargeWeatherIcon,
+    LARGE_WEATHER_PALETTE,
+} from '../weather/weather.icons.js';
+import {
     getSmallWeatherIcon,
     HUMIDITY_ICON,
     RAIN_ICON,
-    SMALL_CLOUD_ICON,
-    SMALL_RAIN_ICON,
-    SMALL_SNOW_ICON,
-    SMALL_SUN_ICON,
     SMALL_WEATHER_PALETTE,
 } from '../weather/weather.icons.js';
 import {PixooFont, type PixooItem, PixooItemType,} from '../pixoo/pixoo.types.js';
@@ -34,10 +33,20 @@ export class ClassicWeatherWidget {
         );
 
         // Weather icon
-        canvas.drawSprite(3, 23, CLOUD_ICON, {
-            W: [197, 221, 237],
-            G: [129, 154, 175],
-        });
+        const currentIcon = getLargeWeatherIcon(
+            weather.current.weather_code,
+            weather.current.is_day === 1,
+        );
+
+        const iconWidth = currentIcon[0]!.length;
+        const iconX = 3 + Math.floor((18 - iconWidth) / 2);
+
+        canvas.drawSprite(
+            iconX,
+            23,
+            currentIcon,
+            LARGE_WEATHER_PALETTE,
+        );
 
         // Humidity icon
         canvas.drawSprite(5, 34, HUMIDITY_ICON, {

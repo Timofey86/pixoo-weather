@@ -1,4 +1,4 @@
-export const CLOUD_ICON = [
+export const LARGE_CLOUD_ICON = [
     '......WWWWWW......',
     '....WWWWWWWWWW....',
     '...WWWWWWWWWWWW...',
@@ -9,6 +9,87 @@ export const CLOUD_ICON = [
     '.WWWWWWWWWWWWWWWW.',
     '..GGGGGGGGGGGGGG..',
 ];
+
+export const LARGE_SUN_ICON = [
+    '........Y.........',
+    '....Y...Y...Y.....',
+    '.....YYYYYYY......',
+    '....YYYYYYYYY.....',
+    '..YYYYYYYYYYYYY...',
+    'YYYYYYYYYYYYYYYYY.',
+    '..YYYYYYYYYYYYY...',
+    '....YYYYYYYYY.....',
+    '.....YYYYYYY......',
+    '....Y...Y...Y.....',
+];
+
+export const LARGE_MOON_ICON = [
+    '.......MMMM.......',
+    '.....MMMMMMM......',
+    '....MMMM..........',
+    '...MMMM...........',
+    '..MMMM............',
+    '..MMMM............',
+    '...MMMM...........',
+    '....MMMM..........',
+    '.....MMMMMMM......',
+    '.......MMMM.......',
+];
+
+export const LARGE_RAIN_ICON = [
+    '......WWWWWW......',
+    '....WWWWWWWWWW....',
+    '...WWWWWWWWWWWW...',
+    '..WWWWWWWWWWWWWW..',
+    '.WWWWWWWWWWWWWWWW.',
+    '.GGGGGGGGGGGGGGGG.',
+    '...B...B...B......',
+    '..B...B...B.......',
+    '...B...B...B......',
+];
+
+export const LARGE_SNOW_ICON = [
+    '......WWWWWW......',
+    '....WWWWWWWWWW....',
+    '...WWWWWWWWWWWW...',
+    '..WWWWWWWWWWWWWW..',
+    '.WWWWWWWWWWWWWWWW.',
+    '.GGGGGGGGGGGGGGGG.',
+    '...S...S...S......',
+    '..SSS.SSS.SSS.....',
+    '...S...S...S......',
+];
+
+export const LARGE_WEATHER_PALETTE:
+    Record<string, [number, number, number]> = {
+    W: [197, 221, 237],
+    G: [129, 154, 175],
+    B: [57, 185, 255],
+    Y: [255, 220, 80],
+    M: [220, 225, 255],
+    S: [255, 255, 255],
+};
+
+export function getLargeWeatherIcon(code: number, isDay: boolean): string[] {
+    if (code === 0) {
+        return isDay ? LARGE_SUN_ICON : LARGE_MOON_ICON;
+    }
+
+    if ([1, 2, 3].includes(code)) {
+        return LARGE_CLOUD_ICON
+    }
+
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        return LARGE_SNOW_ICON
+    }
+
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) {
+        return LARGE_RAIN_ICON
+    }
+
+    return LARGE_CLOUD_ICON
+}
+
 
 export const SNOWFLAKE = [
     'W.W.W',
