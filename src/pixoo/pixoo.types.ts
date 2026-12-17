@@ -48,6 +48,11 @@ export enum PixooItemType {
     Hour = 3,
     HourMinute = 5,
     HourMinuteSecond = 6,
+    Day = 8,
+    Month = 9,
+    MonthDay = 11,
+    Date = 12,
+    Weekday = 13,
     Text = 22,
     Url = 23,
 }

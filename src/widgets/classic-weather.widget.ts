@@ -95,9 +95,27 @@ export class ClassicWeatherWidget {
 
         items[0]!.type = PixooItemType.HourMinute;
 
-        // Date
-        addText('DO 17.12', 0, 13, 44, 7,
+        // Weekday
+        addText('', 5, 13, 10, 7,
             PixooFont.Tiny, '#AAAAAA');
+
+        items[items.length - 1]!.type = PixooItemType.Weekday;
+
+        // Day
+        addText('', 18, 13, 10, 7,
+            PixooFont.Tiny, '#AAAAAA');
+
+        items[items.length - 1]!.type = PixooItemType.Day;
+
+        // Separator
+        addText('.', 28, 13, 2, 7,
+            PixooFont.Tiny, '#AAAAAA');
+
+        // Month
+        addText('', 30, 13, 10, 7,
+            PixooFont.Tiny, '#AAAAAA');
+
+        items[items.length - 1]!.type = PixooItemType.Month;
 
         // Current temperature
         addText('10c', 26, 23, 38, 11,
