@@ -16,8 +16,10 @@ import {WeatherResponse} from "../weather/weather.types.js";
 
 export class ClassicWeatherWidget {
     private lastImage: Buffer | null = null;
+    private lastItems: string | null = null;
 
-    constructor(private readonly pixoo: PixooClient) {}
+    constructor(private readonly pixoo: PixooClient) {
+    }
 
     public async render(weather: WeatherResponse): Promise<void> {
         const canvas = new PixooCanvas();
@@ -92,7 +94,7 @@ export class ClassicWeatherWidget {
         };
 
         // Clock
-        addText('',0, 1, 44, 12,
+        addText('', 0, 1, 44, 12,
             PixooFont.Medium,
             '#FFFFFF',
         );
@@ -124,7 +126,7 @@ export class ClassicWeatherWidget {
         // Current temperature
         const temperature = Math.round(weather.current.temperature_2m);
 
-        addText(`${temperature}c`,26,23,38,11, PixooFont.Medium,'#65CFFF')
+        addText(`${temperature}c`, 26, 23, 38, 11, PixooFont.Medium, '#65CFFF')
 
         // Humidity
         const humidity = Math.round(weather.current.relative_humidity_2m);
@@ -180,17 +182,14 @@ export class ClassicWeatherWidget {
             );
         });
 
-        // await this.pixoo.sendImage(canvas.getBuffer());
-        //
-        // await new Promise(resolve => setTimeout(resolve, 1000));
-        //
-        // await this.pixoo.sendItems(items);
-
         const image = canvas.getBuffer();
+        const serializedItems = JSON.stringify(items);
 
         const imageChanged =
             this.lastImage === null ||
             !this.lastImage.equals(image);
+
+        const itemsChanged = this.lastItems !== serializedItems;
 
         if (imageChanged) {
             console.log('[Widget] Updating background');
@@ -198,13 +197,17 @@ export class ClassicWeatherWidget {
             await this.pixoo.sendImage(image);
 
             await new Promise(resolve => setTimeout(resolve, 1000));
-        } else {
-            console.log('[Widget] Background unchanged');
         }
 
-        await this.pixoo.sendItems(items);
+        if (imageChanged || itemsChanged) {
+            console.log('[Widget] Updating items');
 
-        this.lastImage = Buffer.from(image);
+            await this.pixoo.sendItems(items);
 
+            this.lastImage = Buffer.from(image);
+            this.lastItems = serializedItems;
+        } else {
+            console.log('[Widget] Nothing changed');
+        }
     }
 }
