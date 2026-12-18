@@ -24,6 +24,8 @@ export class ClassicWeatherWidget {
     public async render(weather: WeatherResponse): Promise<void> {
         const canvas = new PixooCanvas();
 
+        const isFullRender = this.lastImage === null;
+
         // Separators
         canvas.horizontalLine(3, 20, 58, [40, 50, 60]);
         canvas.horizontalLine(3, 42, 58, [40, 55, 60]);
@@ -196,7 +198,7 @@ export class ClassicWeatherWidget {
 
             await this.pixoo.sendImage(image);
 
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await new Promise(resolve => setTimeout(resolve, isFullRender ? 3000 : 1000));
         }
 
         if (imageChanged || itemsChanged) {
@@ -209,5 +211,12 @@ export class ClassicWeatherWidget {
         } else {
             console.log('[Widget] Nothing changed');
         }
+    }
+
+    public invalidateCache(): void {
+        this.lastImage = null;
+        this.lastItems = null;
+
+        console.log('[Widget] Cache invalidated');
     }
 }

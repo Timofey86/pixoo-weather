@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { PixooClient } from './pixoo/pixoo.client.js';
 import { WeatherService } from './weather/weather.service.js';
-import { ClassicWeatherWidget } from './widgets/classic-weather.widget.js';0
+import { ClassicWeatherWidget } from './widgets/classic-weather.widget.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const UPDATE_INTERVAL =  60 * 1000;
@@ -47,8 +47,16 @@ async function main(): Promise<void> {
         const startedAt = Date.now();
 
         try {
-            console.log('[Watcher] Fetching weather...');
+            const picId = await pixoo.getGifId();
 
+            console.log(`[Watcher] Pixoo PicId: ${picId}`);
+
+            if (picId === 1) {
+                console.log('[Watcher] Possible Pixoo restart detected');
+                widget.invalidateCache();
+            }
+
+            console.log('[Watcher] Fetching weather...');
             const weather = await weatherService.getWeather();
 
             if (controller.signal.aborted) break;
@@ -59,6 +67,7 @@ async function main(): Promise<void> {
                 `[Watcher] Updated successfully at ${new Date().toLocaleTimeString('de-DE')}`,
             );
         } catch (error) {
+            widget.invalidateCache();
             console.error('[Watcher] Update failed:', error);
         }
 

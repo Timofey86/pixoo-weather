@@ -6,7 +6,7 @@ import type {
     SetScreenCommand,
     SendImageCommand,
     PixooItem,
-    SendItemsCommand,
+    SendItemsCommand, PixooGifIdResponse,
 } from './pixoo.types.js';
 
 export class PixooClient {
@@ -116,5 +116,13 @@ export class PixooClient {
         };
 
         await this.send(command);
+    }
+
+    public async getGifId(): Promise<number> {
+        const response = await this.send<PixooGifIdResponse>({
+            Command: 'Draw/GetHttpGifId',
+        });
+
+        return response.PicId;
     }
 }

@@ -29,6 +29,10 @@ async function main(): Promise<void> {
     // await widget.render(serverUrl);
 
     const widget = new ClassicWeatherWidget(pixoo);
+    console.log(
+        '[Pixoo Config]',
+        await pixoo.getConfig(),
+    );
     await widget.render(weather);
 
     console.log('Weather widget rendered successfully');

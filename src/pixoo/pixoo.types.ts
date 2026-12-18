@@ -6,6 +6,10 @@ export interface PixooResponse {
     error_code: number;
 }
 
+export interface PixooGifIdResponse extends PixooResponse {
+    PicId: number;
+}
+
 export interface PixooConfig extends PixooResponse {
     Brightness: number;
     RotationFlag: number;
