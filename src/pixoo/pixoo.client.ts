@@ -19,6 +19,7 @@ export class PixooClient {
     private async send<
         T extends PixooResponse = PixooResponse
     >(command: PixooCommand): Promise<T> {
+        // console.log('[PixooClient] Sending:', command.Command);
         const response = await fetch(this.baseUrl, {
             method: 'POST',
             headers: {
@@ -33,6 +34,7 @@ export class PixooClient {
                 `HTTP error: ${response.status}`
             );
         }
+        // console.log('[PixooClient] Response:', command.Command, response);
 
         const data = await response.json() as T;
 

@@ -1,6 +1,6 @@
 import {PixooClient} from '../pixoo/pixoo.client.js';
 import {PixooCanvas} from '../pixoo/pixoo.canvas.js';
-import {CHRISTMAS_TREE, CHRISTMAS_TREE_PALETTE,} from './seasonal.icons.js';
+import { getSeasonalIcon } from './seasonal/seasonal.icons.js';
 import {
     getLargeWeatherIcon,
     LARGE_WEATHER_PALETTE,
@@ -21,7 +21,7 @@ export class ClassicWeatherWidget {
     constructor(private readonly pixoo: PixooClient) {
     }
 
-    public async render(weather: WeatherResponse): Promise<void> {
+    public async render(weather: WeatherResponse, monthOverride?: number): Promise<void> {
         const canvas = new PixooCanvas();
 
         const isFullRender = this.lastImage === null;
@@ -30,13 +30,11 @@ export class ClassicWeatherWidget {
         canvas.horizontalLine(3, 20, 58, [40, 50, 60]);
         canvas.horizontalLine(3, 42, 58, [40, 55, 60]);
 
-        //Season picture right top
-        canvas.drawSprite(
-            46,
-            2,
-            CHRISTMAS_TREE,
-            CHRISTMAS_TREE_PALETTE,
-        );
+        //Seasonal icon right top
+        const month = monthOverride ?? Number(weather.current.time.slice(5, 7));
+        const seasonalIcon = getSeasonalIcon(month);
+
+        canvas.drawSprite(46,2, seasonalIcon.sprite, seasonalIcon.palette);
 
         // Weather icon
         const currentIcon = getLargeWeatherIcon(

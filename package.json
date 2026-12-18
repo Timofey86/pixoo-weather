@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "server": "tsx src/server.ts",
     "fonts": "tsx src/font-test.ts",
-    "watch": "tsx src/watch.ts"
+    "watch": "tsx src/watch.ts",
+    "preview:seasonal": "tsx src/preview-seasonal.ts"
   },
   "keywords": [],
   "author": "",
