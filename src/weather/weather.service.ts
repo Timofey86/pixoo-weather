@@ -1,11 +1,12 @@
 import type { WeatherResponse } from './weather.types.js';
+import { config } from '../config/config.js';
 
 export class WeatherService {
     private readonly baseUrl =
         'https://api.open-meteo.com/v1/forecast';
     private cache: WeatherResponse | null = null;
     private cacheExpiresAt = 0;
-    private readonly cacheTtl = 15 * 60 * 1000;
+    private readonly cacheTtl = config.weather.cacheTtlMs;
 
     constructor(
         private readonly latitude: number,

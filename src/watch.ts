@@ -3,8 +3,7 @@ import { PixooClient } from './pixoo/pixoo.client.js';
 import { WeatherService } from './weather/weather.service.js';
 import { ClassicWeatherWidget } from './widgets/classic-weather.widget.js';
 import { setTimeout as sleep } from 'node:timers/promises';
-
-const UPDATE_INTERVAL =  60 * 1000;
+import { config } from './config/config.js';
 
 async function main(): Promise<void> {
     const ip = process.env.PIXOO_IP;
@@ -30,9 +29,8 @@ async function main(): Promise<void> {
 
     const widget = new ClassicWeatherWidget(pixoo);
 
-    console.log('[Watcher] Started');
+    console.log(`[Watcher] Started (interval: ${config.watcher.intervalMs / 1000}s)`);
 
-    // let running = true;
     const controller = new AbortController();
 
     const shutdown = () => {
@@ -74,7 +72,7 @@ async function main(): Promise<void> {
         if (controller.signal.aborted) break;
 
         const elapsed = Date.now() - startedAt;
-        const remaining = Math.max(0, UPDATE_INTERVAL - elapsed);
+        const remaining = Math.max(0,config.watcher.intervalMs - elapsed);
 
         try {
             await sleep(remaining, undefined, {
