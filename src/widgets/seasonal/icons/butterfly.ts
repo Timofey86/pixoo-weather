@@ -26,3 +26,23 @@ export const BUTTERFLY: SeasonalIcon = {
         S: [190, 190, 195],
     },
 }
+
+BUTTERFLY.secondFrame = [
+    '.....S....S.....',
+    '......S..S......',
+    '...VV..SS..VV...',
+    '...VVV.SS.VVV...',
+    '...VPPVSSVPPV...',
+    '....VPVSSVPV....',
+    '....VPVSSVPV....',
+    '.....VVSSVV.....',
+    '.....VVSSVV.....',
+    '.....PPSSPP.....',
+    '....PPVSSVPP....',
+    '....PVVSSVVP....',
+    '.....PVSSVP.....',
+    '......PSSP......',
+    '.......SS.......',
+    '.......SS.......',
+    '................',
+];

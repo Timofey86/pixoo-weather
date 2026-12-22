@@ -288,3 +288,63 @@ export function getSmallWeatherIcon(code: number): string[] {
 
     return SMALL_CLOUD_ICON
 }
+
+export function getWeatherSecondFrame(
+    sprite: string[],
+): string[] {
+    const shiftRight = (row: string): string =>
+        row.slice(-1) + row.slice(0, -1);
+
+    // Rain
+    if (sprite.some(row => row.includes('B'))) {
+        return sprite.map(row =>
+            row.includes('B') ? shiftRight(row) : row,
+        );
+    }
+
+    // Snow
+    if (sprite.some(row => row.includes('S'))) {
+        return sprite.map(row =>
+            row.includes('S') ? shiftRight(row) : row,
+        );
+    }
+
+    // Thunderstorm
+    if (
+        sprite.some(row => row.includes('W')) &&
+        sprite.some(row => row.includes('Y')) &&
+        sprite.slice(-3).some(row => row.includes('Y'))
+    ) {
+        return sprite.map(row => row.replace(/Y/g, '.'));
+    }
+
+    // Moon
+    if (
+        sprite.some(row => row.includes('M')) &&
+        !sprite.some(row => row.includes('W'))
+    ) {
+        return sprite.map((row, index) =>
+            index === 1 || index === 7
+                ? row.slice(0, -3) + 'Y..'
+                : row,
+        );
+    }
+
+    // Sun
+    if (!sprite.some(row => row.includes('W'))) {
+        return sprite.map((row, index) =>
+            index === 0 ||
+            index === 1 ||
+            index >= sprite.length - 2
+                ? shiftRight(row)
+                : row,
+        );
+    }
+
+    // Clouds and fog
+    return sprite.map(row =>
+        row.includes('W') || row.includes('G')
+            ? shiftRight(row)
+            : row,
+    );
+}

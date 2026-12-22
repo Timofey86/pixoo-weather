@@ -27,3 +27,8 @@ export const SUNFLOWER: SeasonalIcon = {
         G: [100, 155, 75],
     },
 }
+
+SUNFLOWER.secondFrame = SUNFLOWER.sprite.map(
+    (row, index) =>
+        index < 12 ? '.' + row.slice(0, -1) : row,
+);

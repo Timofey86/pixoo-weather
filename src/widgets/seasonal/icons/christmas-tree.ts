@@ -27,3 +27,15 @@ export const CHRISTMAS_TREE: SeasonalIcon = {
         T: [145, 95, 55],
     },
 }
+
+CHRISTMAS_TREE.secondFrame = CHRISTMAS_TREE.sprite.map(
+    (row, index) => {
+        if (index < 3) {
+            return row;
+        }
+
+        return row.replace(/[RY]/g, symbol =>
+            symbol === 'R' ? 'Y' : 'R',
+        );
+    },
+);

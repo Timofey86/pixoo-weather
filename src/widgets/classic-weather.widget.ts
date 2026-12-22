@@ -2,7 +2,7 @@ import {PixooClient} from '../pixoo/pixoo.client.js';
 import {PixooCanvas} from '../pixoo/pixoo.canvas.js';
 import { getSeasonalIcon } from './seasonal/seasonal.icons.js';
 import {
-    getLargeWeatherIcon,
+    getLargeWeatherIcon, getWeatherSecondFrame,
     LARGE_WEATHER_PALETTE,
 } from '../weather/weather.icons.js';
 import {
@@ -15,7 +15,7 @@ import {PixooFont, type PixooItem, PixooItemType,} from '../pixoo/pixoo.types.js
 import {WeatherResponse} from "../weather/weather.types.js";
 
 export class ClassicWeatherWidget {
-    private lastImage: Buffer | null = null;
+    private lastFrames: Buffer[] | null = null;
     private lastItems: string | null = null;
 
     constructor(private readonly pixoo: PixooClient) {
@@ -23,12 +23,15 @@ export class ClassicWeatherWidget {
 
     public async render(weather: WeatherResponse, monthOverride?: number): Promise<void> {
         const canvas = new PixooCanvas();
+        const secondCanvas = new PixooCanvas();
 
-        const isFullRender = this.lastImage === null;
+        const isFullRender = this.lastFrames === null;
 
         // Separators
-        canvas.horizontalLine(3, 20, 58, [40, 50, 60]);
-        canvas.horizontalLine(3, 42, 58, [40, 55, 60]);
+        for (const frame of [canvas, secondCanvas]) {
+            frame.horizontalLine(3, 20, 58, [40, 50, 60]);
+            frame.horizontalLine(3, 42, 58, [40, 55, 60]);
+        }
 
         //Seasonal icon right top
         const month = monthOverride ?? Number(weather.current.time.slice(5, 7));
@@ -42,6 +45,13 @@ export class ClassicWeatherWidget {
             weather.current.is_day === 1,
         );
 
+        secondCanvas.drawSprite(
+            46,
+            2,
+            seasonalIcon.secondFrame ?? seasonalIcon.sprite,
+            seasonalIcon.palette,
+        );
+
         const iconWidth = currentIcon[0]!.length;
         const iconX = 3 + Math.floor((18 - iconWidth) / 2);
 
@@ -52,18 +62,26 @@ export class ClassicWeatherWidget {
             LARGE_WEATHER_PALETTE,
         );
 
-        // Humidity icon
-        canvas.drawSprite(5, 34, HUMIDITY_ICON, {
-            B: [57, 185, 255],
-            L: [197, 237, 255],
-        });
+        secondCanvas.drawSprite(
+            iconX,
+            23,
+            getWeatherSecondFrame(currentIcon),
+            LARGE_WEATHER_PALETTE,
+        );
 
-        // Rain icon
-        canvas.drawSprite(34, 34, RAIN_ICON, {
-            W: [197, 221, 237],
-            G: [129, 154, 175],
-            B: [57, 185, 255],
-        });
+        // Humidity icon and Rain icon
+        for (const frame of [canvas, secondCanvas]) {
+            frame.drawSprite(5, 34, HUMIDITY_ICON, {
+                B: [57, 185, 255],
+                L: [197, 237, 255],
+            });
+
+            frame.drawSprite(34, 34, RAIN_ICON, {
+                W: [197, 221, 237],
+                G: [129, 154, 175],
+                B: [57, 185, 255],
+            });
+        }
 
         const items: PixooItem[] = [];
 
@@ -176,6 +194,13 @@ export class ClassicWeatherWidget {
             // Weather icon
             canvas.drawSprite(x + Math.floor((16 - day.icon[0]!.length) / 2), 50, day.icon, SMALL_WEATHER_PALETTE);
 
+            secondCanvas.drawSprite(
+                x + Math.floor((16 - day.icon[0]!.length) / 2),
+                50,
+                getWeatherSecondFrame(day.icon),
+                SMALL_WEATHER_PALETTE,
+            );
+
             // Maximum temperature
             addText(`${day.max}`, x, 58, 16, 5,
                 PixooFont.Tiny, '#FFC15B',
@@ -183,18 +208,25 @@ export class ClassicWeatherWidget {
         });
 
         const image = canvas.getBuffer();
+        const frames = [
+            image,
+            secondCanvas.getBuffer(),
+        ];
+
         const serializedItems = JSON.stringify(items);
 
         const imageChanged =
-            this.lastImage === null ||
-            !this.lastImage.equals(image);
+            this.lastFrames === null ||
+            this.lastFrames.length !== frames.length ||
+            frames.some((frame, index) =>
+                !frame.equals(this.lastFrames![index]!),
+            );
 
         const itemsChanged = this.lastItems !== serializedItems;
 
         if (imageChanged) {
             console.log('[Widget] Updating background');
-
-            await this.pixoo.sendImage(image);
+            await this.pixoo.sendAnimation(frames, 600);
 
             await new Promise(resolve => setTimeout(resolve, isFullRender ? 3000 : 1000));
         }
@@ -204,7 +236,7 @@ export class ClassicWeatherWidget {
 
             await this.pixoo.sendItems(items);
 
-            this.lastImage = Buffer.from(image);
+            this.lastFrames = frames.map(frame => Buffer.from(frame));
             this.lastItems = serializedItems;
         } else {
             console.log('[Widget] Nothing changed');
@@ -212,7 +244,7 @@ export class ClassicWeatherWidget {
     }
 
     public invalidateCache(): void {
-        this.lastImage = null;
+        this.lastFrames = null;
         this.lastItems = null;
 
         console.log('[Widget] Cache invalidated');

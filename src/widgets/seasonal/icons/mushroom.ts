@@ -26,3 +26,9 @@ export const MUSHROOM: SeasonalIcon = {
         T: [225, 215, 185],
     },
 }
+
+MUSHROOM.palette.L = [190, 180, 155];
+
+MUSHROOM.secondFrame = MUSHROOM.sprite.map(
+    row => row.replace(/W/g, 'L'),
+);

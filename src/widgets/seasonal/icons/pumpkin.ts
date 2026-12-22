@@ -27,3 +27,9 @@ export const PUMPKIN: SeasonalIcon = {
         G: [110, 155, 80],
     },
 }
+
+PUMPKIN.palette.L = [255, 205, 65];
+
+PUMPKIN.secondFrame = PUMPKIN.sprite.map(
+    row => row.replace(/X/g, 'L'),
+);

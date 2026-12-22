@@ -16,9 +16,7 @@ export class PixooClient {
         this.baseUrl = `http://${ip}/post`;
     }
 
-    private async send<
-        T extends PixooResponse = PixooResponse
-    >(command: PixooCommand): Promise<T> {
+    private async send<T extends PixooResponse = PixooResponse>(command: PixooCommand): Promise<T> {
         // console.log('[PixooClient] Sending:', command.Command);
         const response = await fetch(this.baseUrl, {
             method: 'POST',
@@ -126,5 +124,29 @@ export class PixooClient {
         });
 
         return response.PicId;
+    }
+
+    public async sendAnimation(frames: Buffer[], speed: number = 600): Promise<void> {
+        const expectedSize = 64 * 64 * 3;
+
+        if (frames.length === 0 || frames.some(frame => frame.length !== expectedSize)) {
+            throw new RangeError('Invalid animation frames')
+        }
+
+        await this.resetGifId();
+
+        for (let index = 0; index < frames.length; index++) {
+            const command: SendImageCommand = {
+                Command: 'Draw/SendHttpGif',
+                PicNum: frames.length,
+                PicWidth: 64,
+                PicOffset: index,
+                PicID: 1,
+                PicSpeed: speed,
+                PicData: frames[index]!.toString('base64')
+            }
+
+            await this.send(command);
+        }
     }
 }

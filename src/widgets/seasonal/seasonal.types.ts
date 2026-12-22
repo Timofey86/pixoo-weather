@@ -6,4 +6,5 @@ export type SeasonalPalette = Record<
 export interface SeasonalIcon {
     sprite: string[];
     palette: SeasonalPalette;
+    secondFrame?: string[];
 }

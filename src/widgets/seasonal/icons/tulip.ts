@@ -26,3 +26,23 @@ export const TULIP: SeasonalIcon = {
         G: [100, 160, 85],
     },
 }
+
+TULIP.secondFrame = [
+    '................',
+    '....RR......RR..',
+    '....RR..RR..RR..',
+    '....RR..RR..RR..',
+    '....RRRRRRRRRR..',
+    '....RRRRRRRRRR..',
+    '....RRPPPRRRRR..',
+    '.....RPPPRRRR...',
+    '.....RPPPRRRR...',
+    '........GG......',
+    '..GG...GG...GG..',
+    '..GG...GG...GG..',
+    '..GGG..GG..GGG..',
+    '...GGGGGGGGGG...',
+    '....GGGGGGGG....',
+    '.......GG.......',
+    '.......GG.......',
+];
