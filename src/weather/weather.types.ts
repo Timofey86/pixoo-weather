@@ -13,7 +13,6 @@ export interface DailyWeather {
     weather_code: number[];
     temperature_2m_max: number[];
     temperature_2m_min: number[];
-    precipitation_probability_max: number[];
 }
 
 export interface WeatherResponse {
@@ -21,5 +20,11 @@ export interface WeatherResponse {
     longitude: number;
     timezone: string;
     current: CurrentWeather;
+    hourly: HourlyWeather;
     daily: DailyWeather;
+}
+
+export interface HourlyWeather {
+    time: string[];
+    precipitation_probability: (number | null)[];
 }

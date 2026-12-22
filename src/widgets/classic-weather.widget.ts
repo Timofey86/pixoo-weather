@@ -151,9 +151,17 @@ export class ClassicWeatherWidget {
         addText(`${humidity}%`, 13, 35, 19, 7, PixooFont.Tiny, '#BBBBBB')
 
         // Precipitation probability
-        const precipitationProbability = weather.daily.precipitation_probability_max[0] ?? 0;
+        const hourlyIndex = weather.hourly.time.findIndex(
+            time => time > weather.current.time,
+        );
+
+        const precipitationProbability =
+            weather.hourly.precipitation_probability[hourlyIndex];
+
         addText(
-            `${Math.round(precipitationProbability)}%`,
+            precipitationProbability != null
+                ? `${Math.round(precipitationProbability)}%`
+                : '--%',
             42, 35, 19, 7,
             PixooFont.Tiny,
             '#BBBBBB',

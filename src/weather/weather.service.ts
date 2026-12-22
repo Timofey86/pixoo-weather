@@ -27,11 +27,13 @@ export class WeatherService {
                 'wind_speed_10m',
                 'is_day',
             ].join(','),
+            hourly: [
+                'precipitation_probability',
+            ].join(','),
             daily: [
                 'weather_code',
                 'temperature_2m_max',
                 'temperature_2m_min',
-                'precipitation_probability_max',
             ].join(','),
             forecast_days: '5',
         });
