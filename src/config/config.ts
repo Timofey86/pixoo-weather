@@ -23,5 +23,9 @@ export const config = {
 
     weather: {
         cacheTtlMs: readPositiveInteger('WEATHER_CACHE_TTL_SECONDS', 900) * 1000,
-    }
+    },
+
+    control: {
+        port: readPositiveInteger('CONTROL_PORT', 3001),
+    },
 } as const
