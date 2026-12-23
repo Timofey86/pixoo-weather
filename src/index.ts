@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import { PixooClient } from './pixoo/pixoo.client.js';
-import {WeatherWidget} from "./widgets/weather.widgets.js";
 import { WeatherService } from './weather/weather.service.js';
 import { ClassicWeatherWidget } from './widgets/classic-weather.widget.js';
 
