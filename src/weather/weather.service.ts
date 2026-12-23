@@ -1,5 +1,6 @@
 import type { WeatherResponse } from './weather.types.js';
 import { config } from '../config/config.js';
+import { isWeatherResponse } from './weather.validator.js';
 
 export class WeatherService {
     private readonly baseUrl =
@@ -51,7 +52,13 @@ export class WeatherService {
             );
         }
 
-        return await response.json() as WeatherResponse;
+        const data: unknown = await response.json();
+
+        if (!isWeatherResponse(data)) {
+            throw new Error('Invalid weather API response');
+        }
+
+        return data;
     }
 
     public async getWeather(): Promise<WeatherResponse> {
